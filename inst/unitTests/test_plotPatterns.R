@@ -5,6 +5,15 @@ test_plotPatterns <- function () {
     extract.context="CX", highlight.positions="43125043"
   )
   
+  # just works
+  plotPatterns(amplicon.patterns)
+  
+  # not an error anymore
+  plotPatterns(amplicon.patterns[1])
+  
+  # not a warning anymore
+  plotPatterns(amplicon.patterns[, -c("43125043")])
+  
   selected.patterns <- plotPatterns(
     amplicon.patterns, marginal.transform="log10"
   )

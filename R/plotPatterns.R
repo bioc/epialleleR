@@ -250,13 +250,14 @@ plotPatterns <- function (patterns, order.by=c("beta", "count"),
   # some kind of workaround for empty page but only when plotting
   if (plot) grid::grid.newpage()
   
+  base.limits <- if (nrow(plot.data[!is.na(base)])>0) NULL else character(0)
   main.plot <- ggplot2::ggplot(plot.data, ggplot2::aes(x=pos, y=factor(I), group=factor(I))) +
     ggplot2::geom_line() +
     ggplot2::geom_segment(data=plot.data[, .(pos=sort(pos)[1]), by=I], mapping=ggplot2::aes(xend=-Inf, yend=factor(I)), linewidth=0.5, colour="grey") +
     ggplot2::geom_label(data=plot.data[!is.na(base)], mapping=ggplot2::aes(label=base, colour=base), size=base.size) +
     ggplot2::geom_point(data=plot.data[!is.na(cntx) & cntx %in% plot.context], mapping=ggplot2::aes(size=cntx, fill=meth), shape=21, colour=methylation.fill[2]) +
     ggplot2::scale_size_manual(name="context", values=setNames(context.size, c("CHH", "CHG", "CG"))) +
-    ggplot2::scale_color_manual(name="base", values=c("A"="#1B9E77", "C"="#D95F02", "G"="#7570B3", "T"="#E7298A", "N"="#666666")) +
+    ggplot2::scale_color_manual(name="base", values=c("A"="#1B9E77", "C"="#D95F02", "G"="#7570B3", "T"="#E7298A", "N"="#666666"), limits=base.limits) +
     ggplot2::scale_fill_manual(name="methylated", values=methylation.fill, drop=FALSE) +
     ggplot2::guides(color=ggplot2::guide_legend(order=1), size=ggplot2::guide_legend(order=2), fill=ggplot2::guide_legend(order=3)) +
     ggplot2::scale_y_discrete(name=NULL, breaks=NULL, labels=NULL) +
@@ -302,7 +303,7 @@ plotPatterns <- function (patterns, order.by=c("beta", "count"),
   } else if (marginal=="density") {
     beta.dens <- data.table::as.data.table(
       stats::density(patterns.summary$beta, weights=patterns.summary$count/sum(patterns.summary$count),
-                     from=min(patterns.summary$beta), to=max(patterns.summary$beta), n=2048, warnWbw=FALSE, ...)[c("x","y")]
+                     from=min(patterns.summary$beta), to=max(patterns.summary$beta), n=2048, warnWbw=FALSE, bw=ifelse(nrow(patterns.summary)>1, "nrd0", 1), ...)[c("x","y")]
     )
     plotted.min <- min(beta.dens[y>segment.xend]$y)
     beta.dens[y<plotted.min, y:=plotted.min]
